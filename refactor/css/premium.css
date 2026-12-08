@@ -1,0 +1,379 @@
+/* ============================================================
+   Premium 皮肤：深靛蓝 + 冷白 + 琥珀
+   参考 Linear / Raycast / Vercel / DeepSeek 的克制动效：
+   慢速环境光、玻璃层次、1px 细边、弹簧式 hover；去掉雷达/扫描线/火星/glitch。
+   ============================================================ */
+:root{
+  --bg:#0A0C12;
+  --bg-2:#0D1018;
+  --surface:#12151D;
+  --surface-2:#171B25;
+  --line:rgba(255,255,255,.075);
+  --line-strong:rgba(255,255,255,.14);
+  --text:#F2F5FA;
+  --text-2:#9AA3B7;
+  --text-3:#6E778C;
+  --lime:#FF2E88;
+  --lime-dim:rgba(255,46,136,.14);
+  --cyan:#00F0FF;
+  --amber:#F5B860;
+  --green:#4ADE80;
+  --red:#FB7185;
+  --hud:#FF2E88;
+  --hud-line:rgba(255,46,136,.16);
+  --hud-line-2:rgba(255,46,136,.28);
+  --ease-premium:cubic-bezier(.22,1,.36,1);
+}
+
+/* 去掉“游戏 HUD”元素 */
+.stk-gl,
+.stk-orbit3d,
+.stk-hud-grid,
+.stk-hud-radar,
+.stk-hud-cross,
+.stk-hud-scan,
+.stk-ring,
+.stk-shine,
+.stk-boot,
+.stk-burn__flame,
+.stk-burn__spin,
+.stk-burn__dot,
+.wb-nebula { display:none !important; }
+
+/* 背景：慢速靛蓝渐变 + 极淡网格/噪点 */
+.wb-sticky{
+  background:
+    radial-gradient(120% 90% at 12% -10%, rgba(255,46,136,.16), transparent 52%),
+    radial-gradient(90% 80% at 92% 108%, rgba(0,240,255,.10), transparent 60%),
+    rgba(10,12,18,.78) !important;
+  border:1px solid rgba(255,255,255,.075) !important;
+  border-radius:18px !important;
+  box-shadow:0 30px 80px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.06) !important;
+  -webkit-backdrop-filter:blur(22px) saturate(1.15);
+  backdrop-filter:blur(22px) saturate(1.15);
+  clip-path:none !important;
+}
+.stk-bg{opacity:1 !important;}
+.stk-blob{
+  filter:blur(70px) !important;
+  opacity:.42 !important;
+}
+.stk-blob--a{background:radial-gradient(circle at 45% 45%, rgba(255,46,136,.55), transparent 68%) !important;}
+.stk-blob--b{background:radial-gradient(circle at 55% 50%, rgba(0,240,255,.40), transparent 68%) !important;}
+.stk-blob--c{background:radial-gradient(circle at 50% 50%, rgba(245,184,96,.18), transparent 68%) !important;}
+.stk-grid{
+  opacity:.20 !important;
+  background-size:36px 36px !important;
+  background-image:
+    linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px) !important;
+}
+.stk-noise{opacity:.028 !important;}
+.stk-veil{opacity:.35 !important;}
+
+/* 玻璃面板：取消切角/硬边框，改成 12px 圆角 + 细边 + 轻阴影 */
+.stk-panel,
+.stk-pill,
+.stk-metrics,
+.stk-agents,
+.stk-carousel,
+.stk-agent-pop__panel{
+  background:linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,.012)), rgba(16,19,27,.68) !important;
+  border:1px solid rgba(255,255,255,.075) !important;
+  border-radius:12px !important;
+  box-shadow:0 12px 36px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.045);
+  clip-path:none !important;
+}
+.stk-panel__head{border-bottom:1px solid rgba(255,255,255,.06) !important;}
+.stk-panel__id{color:var(--text-3) !important; font-weight:500;}
+.stk-panel__name{letter-spacing:.12em !important; color:var(--text-2) !important;}
+.stk-panel__meta{color:var(--text) !important; font-weight:500;}
+
+/* 字体层级：大数字更克制、更贵 */
+.stk-cost__value{
+  font-size:52px !important;
+  font-weight:520 !important;
+  letter-spacing:-.045em !important;
+  text-shadow:0 0 28px rgba(255,46,136,.22) !important;
+}
+.stk-cost__label{letter-spacing:.14em !important; color:var(--text-2) !important;}
+.stk-cost__delta{color:var(--text-2) !important;}
+.stk-burn__outer,
+.stk-burn__inner{border-color:rgba(255,46,136,.32) !important;}
+.stk-burn__core{
+  background:radial-gradient(circle at 50% 46%, rgba(10,12,18,.86), rgba(10,12,18,.55) 74%) !important;
+  border:1px solid rgba(255,255,255,.06) !important;
+  box-shadow:inset 0 0 40px rgba(255,46,136,.08);
+}
+.stk-burn__legend{color:var(--text-2) !important;}
+
+/* 胶囊/指标：少一点发光，多一点排版 */
+.stk-pill span{letter-spacing:.12em !important; color:var(--text-3) !important;}
+.stk-pill b{color:var(--text) !important; font-weight:520 !important;}
+.stk-metrics{color:var(--text-3) !important;}
+.stk-metrics b{color:var(--text-2) !important;}
+.stk-sysline{
+  color:var(--text-3) !important;
+  border-top:1px solid rgba(255,255,255,.06) !important;
+  letter-spacing:.08em !important;
+}
+
+/* Agent 区：hover 轻微上浮，不做闪烁 */
+.stk-agents{
+  transition:transform .5s var(--ease-premium), border-color .3s var(--ease-premium) !important;
+}
+.stk-agents:hover{
+  transform:translateY(-2px);
+  border-color:rgba(255,255,255,.13) !important;
+}
+.stk-agents__head b{color:var(--text) !important; text-shadow:none !important;}
+.stk-agent-pop{
+  background:rgba(5,7,12,.62) !important;
+  -webkit-backdrop-filter:blur(18px) saturate(1.1) !important;
+  backdrop-filter:blur(18px) saturate(1.1) !important;
+}
+.stk-agent-pop__panel{
+  border-radius:16px !important;
+  background:linear-gradient(180deg, rgba(22,26,36,.96), rgba(12,15,22,.96)) !important;
+}
+.stk-agent-pop__dot.is-busy{
+  background:var(--lime) !important;
+  box-shadow:0 0 10px rgba(255,46,136,.7) !important;
+  animation:none !important;
+}
+.stk-agent-pop__row{
+  border-bottom:1px solid rgba(255,255,255,.055) !important;
+  transition:background .25s var(--ease-premium);
+}
+.stk-agent-pop__row:hover{background:rgba(255,255,255,.035);}
+
+/* 趋势/模型：去掉扫描线与过亮网格，保留干净线条 */
+.stk-trend svg,
+.stk-trend__host{filter:none !important;}
+.stk-model__fill{
+  background:linear-gradient(90deg, #FF2E88, #00F0FF) !important;
+  box-shadow:0 0 12px rgba(255,46,136,.25) !important;
+  transition:width .8s var(--ease-premium) !important;
+}
+.stk-model__track{background:rgba(255,255,255,.06) !important;}
+
+/* 轮播：弹簧式切换，进度条极细 */
+.stk-carousel{border-radius:12px !important;}
+.stk-carousel__slot{transition:transform .5s var(--ease-premium), opacity .35s var(--ease-premium) !important;}
+.stk-carousel__bar i{background:rgba(255,46,136,.55) !important;}
+
+/* 交互：统一 200–500ms 弹簧 */
+.stk-panel,
+.stk-pill,
+.stk-carousel,
+.stk-agent-pop__row,
+.wb-sticky__link,
+.stk-brand__mark{
+  transition-timing-function:var(--ease-premium) !important;
+}
+
+/* 去掉旧的光芒/呼吸/闪烁关键帧的视觉残留 */
+.stk-glow{display:none !important;}
+.stk-burn__flame{display:none !important;}
+
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{
+    animation-duration:.001ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.001ms !important;
+  }
+}
+
+/* 左栏：Agent 面板按内容收缩，避免大块空洞 */
+.stk-agents{
+  flex:0 0 auto !important;
+  align-self:stretch;
+  height:auto !important;
+  min-height:0 !important;
+  padding-bottom:8px;
+}
+.stk-left{justify-content:flex-start;}
+.stk-burn{
+  margin-top:6px;
+  filter:drop-shadow(0 0 42px rgba(255,46,136,.16));
+}
+
+/* 背景层次：更明显的靛蓝环境光，但仍然克制 */
+.stk-blob{opacity:.58 !important;}
+.stk-blob--a{width:72% !important;height:64% !important;}
+.stk-blob--b{width:70% !important;height:62% !important;}
+.wb-sticky{
+  background:
+    radial-gradient(100% 80% at 8% 0%, rgba(255,46,136,.20), transparent 55%),
+    radial-gradient(80% 70% at 96% 100%, rgba(0,240,255,.12), transparent 62%),
+    rgba(10,12,18,.72) !important;
+}
+
+/* 入场：一次性的弹簧式淡入，不循环闪烁 */
+@keyframes premium-rise{
+  from{opacity:0;transform:translateY(10px) scale(.99);}
+  to{opacity:1;transform:none;}
+}
+.stk-panel,.stk-agents,.stk-pills,.stk-metrics,.stk-sysline,.stk-carousel{
+  animation:premium-rise .72s var(--ease-premium) both;
+}
+.stk-panel:nth-of-type(2){animation-delay:.06s;}
+.stk-panel:nth-of-type(3){animation-delay:.12s;}
+.stk-carousel{animation-delay:.16s;}
+.stk-burn{animation:premium-rise 1s var(--ease-premium) both;}
+
+/* Agent 浮层：弹簧式出现 */
+@keyframes premium-pop{
+  from{opacity:0;transform:translateY(8px) scale(.98);}
+  to{opacity:1;transform:none;}
+}
+.stk-agent-pop:not([hidden]) .stk-agent-pop__panel{
+  animation:premium-pop .34s var(--ease-premium) both;
+}
+.stk-agent-pop__row{
+  animation:premium-rise .4s var(--ease-premium) both;
+}
+.stk-agent-pop__row:nth-child(2){animation-delay:.03s;}
+.stk-agent-pop__row:nth-child(3){animation-delay:.06s;}
+.stk-agent-pop__row:nth-child(4){animation-delay:.09s;}
+.stk-agent-pop__row:nth-child(5){animation-delay:.12s;}
+.stk-agent-pop__row:nth-child(6){animation-delay:.15s;}
+
+/* 左栏补一块 SOURCE MIX，填满留白并增加信息 */
+.stk-mini{
+  flex:0 0 auto;
+  padding:9px 11px 8px;
+  border-radius:12px;
+  background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01)), rgba(16,19,27,.62);
+  border:1px solid rgba(255,255,255,.07);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
+}
+.stk-mini__head{
+  display:flex;align-items:center;justify-content:space-between;
+  font-family:var(--mono);font-size:8.5px;letter-spacing:.14em;
+  color:var(--text-3);margin-bottom:5px;
+}
+.stk-mini__list{display:flex;flex-direction:column;gap:4px;}
+.stk-mini__row{
+  display:grid;grid-template-columns:58px minmax(0,1fr) 58px;gap:7px;align-items:center;
+  font-family:var(--mono);font-size:8.5px;
+}
+.stk-mini__name{color:var(--text-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.stk-mini__track{height:3px;background:rgba(255,255,255,.06);overflow:hidden;border-radius:2px;}
+.stk-mini__fill{display:block;height:100%;background:linear-gradient(90deg,#FF2E88,#00F0FF);transition:width .8s var(--ease-premium);}
+.stk-mini__val{color:var(--text);text-align:right;}
+.stk-mini__foot{
+  margin-top:6px;padding-top:5px;border-top:1px solid rgba(255,255,255,.06);
+  font-family:var(--mono);font-size:8px;letter-spacing:.06em;color:var(--text-3);
+}
+.stk-mini__foot b{color:var(--text-2);font-weight:500;}
+.stk-mini__empty{font-size:9px;color:var(--text-3);}
+
+/* 左侧环境光，给环形仪表一点纵深 */
+.stk-left{position:relative;}
+.stk-left::before{
+  content:"";position:absolute;left:-6%;top:16%;width:72%;height:48%;
+  background:radial-gradient(circle at 50% 50%, rgba(255,46,136,.16), transparent 68%);
+  filter:blur(38px);pointer-events:none;z-index:-1;
+}
+
+/* Claude 暖米 + 珊瑚：纸感、克制、编辑感 */
+:root{
+  --bg:#141413;
+  --bg-2:#1A1A18;
+  --surface:#1F1F1C;
+  --surface-2:#262622;
+  --line:rgba(240,238,230,.10);
+  --line-strong:rgba(240,238,230,.18);
+  --text:#F5F0FF;
+  --text-2:#B8B5AC;
+  --text-3:#8A877E;
+  --lime:#FF2E88;
+  --lime-dim:rgba(255,46,136,.14);
+  --cyan:#00F0FF;
+  --amber:#F7FF00;
+  --green:#7FB069;
+  --red:#E06C75;
+  --hud:#FF2E88;
+  --hud-line:rgba(255,46,136,.16);
+  --hud-line-2:rgba(255,46,136,.28);
+  --font-display:"New York",Georgia,"Songti SC","Times New Roman",serif;
+}
+.wb-sticky{
+  background:
+    radial-gradient(100% 80% at 10% -6%, rgba(255,46,136,.16), transparent 55%),
+    radial-gradient(85% 75% at 94% 104%, rgba(240,238,230,.07), transparent 62%),
+    rgba(20,20,19,.80) !important;
+}
+.stk-blob--a{background:radial-gradient(circle at 45% 45%, rgba(255,46,136,.48), transparent 68%) !important;}
+.stk-blob--b{background:radial-gradient(circle at 55% 50%, rgba(240,238,230,.20), transparent 68%) !important;}
+.stk-blob--c{background:radial-gradient(circle at 50% 50%, rgba(247,255,0,.20), transparent 68%) !important;}
+.stk-grid{
+  background-image:
+    linear-gradient(rgba(240,238,230,.030) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(240,238,230,.030) 1px, transparent 1px) !important;
+}
+.stk-noise{opacity:.045 !important;}
+.stk-cost__value{
+  font-family:var(--font-display) !important;
+  font-size:58px !important;
+  font-weight:500 !important;
+  letter-spacing:-.025em !important;
+  text-shadow:0 0 30px rgba(255,46,136,.18) !important;
+}
+.stk-burn__outer,.stk-burn__inner{border-color:rgba(255,46,136,.40) !important;}
+.stk-burn__core{
+  background:radial-gradient(circle at 50% 46%, rgba(20,20,19,.88), rgba(20,20,19,.58) 74%) !important;
+  box-shadow:inset 0 0 40px rgba(255,46,136,.07) !important;
+}
+.stk-mini__fill,.stk-model__fill{
+  background:linear-gradient(90deg,#FF2E88,#00F0FF) !important;
+}
+.stk-left::before{
+  background:radial-gradient(circle at 50% 50%, rgba(255,46,136,.20), transparent 68%) !important;
+}
+.stk-agent-pop{
+  background:rgba(12,12,11,.62) !important;
+}
+.stk-agent-pop__panel{
+  background:linear-gradient(180deg, rgba(31,31,28,.97), rgba(20,20,19,.97)) !important;
+  border-color:rgba(240,238,230,.14) !important;
+}
+.stk-agent-pop__dot.is-busy{
+  background:var(--lime) !important;
+  box-shadow:0 0 10px rgba(255,46,136,.7) !important;
+}
+.stk-carousel__bar i{background:rgba(255,46,136,.55) !important;}
+.stk-head__title b{font-family:var(--font-display);font-weight:500;letter-spacing:-.01em;}
+
+/* 左栏顺序：AGENTS → 胶囊 → metrics → 环 → 图例 → SOURCE MIX */
+.stk-agents{order:1 !important;}
+.stk-pills{order:2 !important;}
+.stk-metrics{order:3 !important;}
+.stk-burn{order:4 !important;}
+.stk-burn__legend{order:5 !important;}
+.stk-mini{order:6 !important;}
+
+/* 大数字用暖白，珊瑚只做点缀 */
+.stk-cost__value{
+  color:#F5F0FF !important;
+  -webkit-text-fill-color:#F5F0FF !important;
+  background:none !important;
+  text-shadow:0 0 26px rgba(255,46,136,.16) !important;
+}
+
+/* 趋势 hover：十字线 + 价格 tooltip */
+.stk-trend__host{position:relative;}
+.stk-trend__hit{position:absolute;inset:0;z-index:3;cursor:crosshair;}
+.stk-trend__cross{stroke:rgba(255,46,136,.55);stroke-width:1;stroke-dasharray:3 3;vector-effect:non-scaling-stroke;}
+.stk-trend__hoverdot{fill:#F5F0FF;stroke:#FF2E88;stroke-width:2;vector-effect:non-scaling-stroke;}
+.stk-tip{
+  position:absolute;top:6px;transform:translateX(-50%);z-index:4;pointer-events:none;
+  min-width:92px;padding:6px 9px;border-radius:8px;
+  background:rgba(20,20,19,.94);border:1px solid rgba(255,46,136,.35);
+  box-shadow:0 8px 24px rgba(0,0,0,.35);
+  font-family:var(--mono);display:flex;flex-direction:column;gap:1px;
+}
+.stk-tip b{font-size:12px;color:#F5F0FF;font-weight:600;}
+.stk-tip span{font-size:8px;color:#8A877E;letter-spacing:.1em;}
+.stk-tip i{font-size:8px;color:#B8B5AC;font-style:normal;}

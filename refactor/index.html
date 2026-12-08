@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="AI 工作台 · 今日：用量、Agent 与会话、项目、知识、提醒，一页看完。">
+  <title>今日 · AI 工作台</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/views.css">
+  <link rel="stylesheet" href="css/nebula.css">
+  <link rel="stylesheet" href="css/effects.css">
+  <style>
+    /* T-T2 全页 TAPE（仅本页，避免与其他页面样式耦合） */
+    .td-usage-tabs { margin-left: 6px; display: inline-flex; gap: 4px; }
+    .td-usage-tabs .td-tab {
+      height: 26px;
+      padding: 0 10px;
+      font-family: var(--mono);
+      font-size: 9.5px;
+      letter-spacing: .12em;
+      color: var(--text-2);
+      background: transparent;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .td-usage-tabs .td-tab.is-active {
+      color: var(--lime);
+      background: rgba(200, 255, 61, .08);
+      border-color: rgba(200, 255, 61, .35);
+    }
+    .td-tapepanel { margin-top: 14px; }
+    .td-tapeband {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      height: 240px;
+      padding: 10px 12px;
+      font-variant-numeric: tabular-nums;
+      background: rgba(4, 9, 14, .62);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      outline: none;
+    }
+    .td-tapeband:focus-visible { border-color: var(--line-strong); }
+    .td-tapeband__head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: none;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--text-3);
+    }
+    .td-tapeband__cov { color: var(--amber); letter-spacing: .08em; }
+    .td-tapeband__total { margin-left: auto; white-space: nowrap; }
+    .td-tapeband__axis {
+      display: flex;
+      justify-content: space-between;
+      flex: none;
+      font-family: var(--mono);
+      font-size: 9px;
+      color: var(--text-3);
+    }
+    .td-tapeband__body { position: relative; flex: 1; min-height: 0; }
+    .td-tapeband__strip { position: relative; height: 78px; border-bottom: 1px dashed var(--line); }
+    .td-tapeband__bar {
+      position: absolute;
+      bottom: 0;
+      width: 4px;
+      margin-left: -2px;
+      padding: 0;
+      background: rgba(200, 255, 61, .45);
+      border: 0;
+      border-radius: 1px 1px 0 0;
+      cursor: pointer;
+    }
+    .td-tapeband__lane {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      height: 26px;
+      padding: 0;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--text-2);
+      text-align: left;
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+    }
+    .td-tapeband__lane:hover .td-tapeband__lane-name { color: var(--lime); }
+    .td-tapeband__lane-name { flex: none; width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .td-tapeband__track { position: relative; flex: 1; height: 10px; background: rgba(255,255,255,.03); border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+    .td-tapeband__seg { position: absolute; top: 2px; height: 6px; background: var(--lime); border-radius: 1px; opacity: .8; }
+    .td-tapeband__markers { position: relative; height: 20px; }
+    .td-tapeband__marker { position: absolute; top: 0; padding: 0; font-size: 12px; line-height: 1; color: var(--cyan); background: transparent; border: 0; cursor: pointer; transform: translateX(-50%); }
+    .td-tapeband__marker.is-alert { color: var(--amber); }
+    .td-tapeband__detail { flex: none; font-family: var(--mono); font-size: 10px; color: var(--text-3); }
+    .td-tapeband__legend { display: flex; align-items: center; gap: 16px; flex: none; font-family: var(--mono); font-size: 9px; color: var(--text-3); }
+    .td-tapeband__legend .is-commit { color: var(--cyan); }
+    .td-tapeband__legend .is-alert { color: var(--amber); }
+    .td-tapeband__toggle { display: inline-flex; gap: 3px; margin-right: 4px; }
+    .td-tapeband__toggle button {
+      padding: 1px 7px; font-family: var(--mono); font-size: 8.5px; letter-spacing: .08em;
+      color: var(--text-3); background: transparent; border: 1px solid var(--line); border-radius: 4px; cursor: pointer;
+    }
+    .td-tapeband__toggle button.is-active { color: var(--lime); border-color: rgba(200, 255, 61, .4); }
+    .td-tapeband__lane-model { flex: none; width: 170px; overflow: hidden; font-size: 9px; color: var(--text-3); text-overflow: ellipsis; white-space: nowrap; }
+    .td-tapeband__meal { }
+    .td-tapeband__heat {
+      position: absolute; top: 2px; bottom: 2px; width: 4px; margin-left: -2px;
+      background: var(--lime); border-radius: 1px; pointer-events: auto; cursor: pointer;
+    }
+    .td-tapeband__lane--agent:hover .td-tapeband__heat { background: var(--cyan); }
+    .td-tapeband__tip {
+      position: absolute; z-index: 3; padding: 4px 7px; font-family: var(--mono); font-size: 9px;
+      color: var(--text); white-space: nowrap; pointer-events: none; background: var(--surface-2);
+      border: 1px solid var(--line-strong); border-radius: 4px;
+    }
+    .td-tapeband__body--agent { overflow-y: auto; }
+
+    /* NEEDS-YOU v1（全页；不是 drawer） */
+    .wb-needsyou-entry {
+      margin-left: 6px;
+      padding: 3px 9px;
+      font-family: var(--mono);
+      font-size: 9.5px;
+      letter-spacing: .06em;
+      color: var(--amber);
+      white-space: nowrap;
+      background: transparent;
+      border: 1px solid rgba(255, 200, 87, .35);
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .wb-needsyou-entry b { color: var(--text); }
+    .wb-needsyou {
+      position: fixed;
+      inset: 0;
+      z-index: 45;
+      display: flex;
+      justify-content: flex-end;
+      align-items: flex-start;
+      background: rgba(3, 5, 8, .32);
+    }
+    .wb-needsyou[hidden] { display: none !important; }
+    .wb-needsyou__panel {
+      display: flex;
+      flex-direction: column;
+      width: 420px;
+      max-width: calc(100% - 40px);
+      max-height: calc(100vh - 120px);
+      margin: 84px 18px 0 0;
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid rgba(255, 200, 87, .3);
+      border-radius: 8px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, .6);
+    }
+    .wb-needsyou__head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: none;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    .wb-needsyou__title { font-family: var(--mono); font-size: 11px; letter-spacing: .18em; color: var(--text); }
+    .wb-needsyou__count { margin-left: auto; font-family: var(--mono); font-size: 9px; color: var(--text-3); }
+    .wb-needsyou__close {
+      width: 22px; height: 22px; font-size: 13px; line-height: 1;
+      color: var(--text-2); background: transparent; border: 1px solid var(--line-strong); border-radius: 4px; cursor: pointer;
+    }
+    .wb-needsyou__body { flex: 1; min-height: 0; padding: 10px 12px; overflow-y: auto; }
+    .wb-needsyou__foot { flex: none; padding: 8px 14px; font-family: var(--mono); font-size: 8.5px; color: var(--text-3); border-top: 1px solid var(--line); }
+    .wb-ny-card {
+      display: flex; flex-direction: column; gap: 5px; margin-bottom: 8px; padding: 9px 11px;
+      background: rgba(255, 255, 255, .02); border: 1px solid var(--line); border-radius: 6px; outline: none;
+    }
+    .wb-ny-card:focus-visible { border-color: var(--line-strong); }
+    .wb-ny-card.is-critical { border-color: rgba(255, 107, 107, .4); }
+    .wb-ny-card.is-warn { border-color: rgba(255, 200, 87, .32); }
+    .wb-ny-card.is-stuck { border-color: rgba(62, 230, 255, .3); }
+    .wb-ny-card__head { display: flex; align-items: baseline; gap: 7px; min-width: 0; }
+    .wb-ny-card__sev { flex: none; font-family: var(--mono); font-size: 8px; letter-spacing: .1em; color: var(--amber); }
+    .wb-ny-card.is-critical .wb-ny-card__sev { color: var(--red); }
+    .wb-ny-card.is-stuck .wb-ny-card__sev { color: var(--cyan); }
+    .wb-ny-card__head b { overflow: hidden; font-family: var(--mono); font-size: 10.5px; color: var(--text); text-overflow: ellipsis; white-space: nowrap; }
+    .wb-ny-card__detail { font-size: 10px; line-height: 1.45; color: var(--text-3); }
+    .wb-ny-card__acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+    .wb-ny-btn {
+      padding: 3px 8px; font-family: var(--mono); font-size: 8.5px; letter-spacing: .05em;
+      color: var(--cyan); background: transparent; border: 1px solid rgba(62, 230, 255, .3); border-radius: 4px; cursor: pointer;
+    }
+    .wb-ny-btn:hover { color: #05070a; background: var(--cyan); }
+    .wb-ny-btn:disabled { color: var(--text-3); border-color: var(--line); cursor: not-allowed; background: transparent; }
+    .wb-ny-empty { display: grid; place-items: center; padding: 30px 12px; font-family: var(--mono); font-size: 10px; color: var(--text-3); border: 1px dashed var(--line); border-radius: 6px; }
+    .td-tapeband__empty { display: grid; place-items: center; flex: 1; font-family: var(--mono); font-size: 11px; color: var(--text-3); text-align: center; border: 1px dashed var(--line); border-radius: 6px; }
+  </style>
+</head>
+<body class="wb-today">
+  <div class="wb-bg wb-nebula-host" aria-hidden="true">
+    <canvas class="wb-nebula" id="wb-nebula"></canvas>
+    <span class="wb-aurora wb-aurora--a"></span>
+    <span class="wb-aurora wb-aurora--b"></span>
+    <span class="wb-grid" data-fx-grid></span>
+    <span class="wb-vignette"></span>
+    <span class="wb-veil"></span>
+  </div>
+
+  <div class="wb-app">
+    <header class="wb-topbar">
+      <div class="wb-brand">
+        <span class="wb-brand__mark" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+        </span>
+        <span class="wb-brand__text">
+          <span class="wb-brand__name">AI 工作台</span>
+          <span class="wb-brand__sub">今日</span>
+        </span>
+      </div>
+
+      <div class="wb-topbar__spacer"></div>
+
+      <div class="wb-source" data-wb="source" title="数据来源"></div>
+
+      <button type="button" class="wb-search wb-search--compact" data-wb="search" aria-label="打开命令面板" aria-keyshortcuts="Meta+K Control+K">
+        <svg class="wb-search__icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="m20 20-3.4-3.4"></path>
+        </svg>
+        <span class="wb-search__label">搜索</span>
+        <kbd class="wb-kbd" aria-hidden="true">⌘K</kbd>
+      </button>
+
+      <button type="button" class="wb-iconbtn" data-wb="settings" aria-label="设置">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 6h7M15 6h5M4 12h2M10 12h10M4 18h9M17 18h3"></path>
+          <circle cx="13" cy="6" r="2"></circle>
+          <circle cx="8" cy="12" r="2"></circle>
+          <circle cx="15" cy="18" r="2"></circle>
+        </svg>
+      </button>
+    </header>
+
+    <nav class="wb-anchors" aria-label="页面锚点">
+      <div class="wb-anchors__inner">
+        <a class="wb-anchor" href="#sec-usage" data-anchor="sec-usage">用量</a>
+        <a class="wb-anchor" href="#sec-agents" data-anchor="sec-agents">Agent 与会话</a>
+        <a class="wb-anchor" href="#sec-projects" data-anchor="sec-projects">项目</a>
+        <a class="wb-anchor" href="#sec-knowledge" data-anchor="sec-knowledge">知识</a>
+        <a class="wb-anchor" href="#sec-reminders" data-anchor="sec-reminders">提醒</a>
+      </div>
+    </nav>
+
+    <div id="wb-health" class="wb-health" hidden style="width:100%;max-width:var(--feed-w);margin:0 auto;padding:10px 22px 0;"></div>
+
+    <main id="view-root" class="wb-main" tabindex="-1" aria-label="今日内容">
+      <div class="td-loading">正在载入今日数据…</div>
+    </main>
+
+    <footer class="wb-foot">
+      <span data-wb="foot-source">AI 工作台 · 今日</span>
+      <span class="wb-foot__dot" aria-hidden="true">·</span>
+      <span>本地静态页面，无外部请求</span>
+    </footer>
+  </div>
+
+  <div id="wb-drawer-root"></div>
+  <div id="wb-palette-root"></div>
+  <div id="wb-toasts" class="wb-toasts" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <div class="wb-noscript">
+      <div>
+        <strong>AI 工作台需要 JavaScript</strong>
+        <span>本页面为本地静态应用，请在浏览器中启用 JavaScript 后重新打开。</span>
+      </div>
+    </div>
+  </noscript>
+
+  <!-- 数据 → 核心 → 今日页 → 启动；全部为本地经典脚本，无外部依赖 -->
+  <script src="data/workbench-data.js"></script>
+  <script src="js/nebula.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/home.js"></script>
+  <script src="js/effects.js"></script>
+  <script>WB.boot();</script>
+</body>
+</html>

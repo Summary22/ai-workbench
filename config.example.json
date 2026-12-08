@@ -1,0 +1,48 @@
+{
+  "_readme": [
+    "复制本文件为 config.json 后填写；config.json 含访问令牌，权限建议 chmod 600，且不要提交到版本库。",
+    "oneapi.base_url: OneAPI / New API 站点根地址，例如 https://oneapi.example.com（不要带结尾 /api）。",
+    "oneapi.access_token: 控制台『设置』页生成的系统访问令牌，不是 sk- 开头的推理令牌；留空则自动使用演示数据。",
+    "oneapi.flavor: auto | one-api | new-api。auto 会依据站点信息自动判断。",
+    "scan.projects_root: 项目扫描根目录，采集其中 1-2 层含 .git 的目录。",
+    "scan.knowledge_roots: 知识库 Markdown 根目录，支持 glob 通配符。标签按根目录名 memory/research/doc/其他 归类。",
+    "scan.claude_dir: Claude Code 配置目录，默认 ~/.claude，读取 sessions/*.json 与 projects/*/*.jsonl。",
+    "session.active_minutes: 最近活动在该分钟数内的会话标记为主动（active）。",
+    "session.max_sessions: 最多解析多少个 transcript 文件（按修改时间倒序）。",
+    "session.recent_messages: 每个会话保留的最近消息条数，用于详情抽屉。",
+    "demo: true 时强制使用演示数据，不访问 OneAPI；没有 access_token 时也会自动使用演示数据。",
+    "环境变量 ONEAPI_BASE_URL / ONEAPI_ACCESS_TOKEN 的优先级高于本文件。"
+  ],
+  "oneapi": {
+    "base_url": "https://your-oneapi.example.com",
+    "access_token": "在此填写系统访问令牌（非 sk- 推理令牌）",
+    "flavor": "auto"
+  },
+  "scan": {
+    "projects_root": "~/Projects",
+    "knowledge_roots": [
+      "~/.claude/projects/*/memory",
+      "~/Projects/*/doc",
+      "~/Projects/*/research",
+      "~/Projects/*/*/doc",
+      "~/Projects/*/*/research"
+    ],
+    "claude_dir": "~/.claude"
+  },
+  "session": {
+    "active_minutes": 10,
+    "max_sessions": 80,
+    "recent_messages": 5
+  },
+  "refresh_interval_minutes": 5,
+  "alerts": {
+    "enabled": true,
+    "quotaWarnPct": 0.20,
+    "quotaCriticalPct": 0.05,
+    "dailyBurnMultiplier": 2.0,
+    "dailyBurnMinCost": 1.0,
+    "agentStaleHours": 6,
+    "projectionWarn": false
+  },
+  "demo": false
+}

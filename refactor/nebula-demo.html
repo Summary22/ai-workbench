@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>AI 星云舱 · nebula 模块 demo</title>
+<link rel="stylesheet" href="css/nebula.css">
+<style>
+  :root {
+    --bg: #05070a;
+    --line: rgba(255, 255, 255, .10);
+    --text: #e9eef7;
+    --text-2: #8b96a9;
+    --lime: #c8ff3d;
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background: radial-gradient(1200px 700px at 30% 0%, #0a1018 0%, #05070a 60%);
+    color: var(--text);
+    font-family: var(--font);
+    -webkit-font-smoothing: antialiased;
+    padding: 28px 20px 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+  .demo-head {
+    width: 840px; max-width: 100%;
+    display: flex; align-items: baseline; justify-content: space-between;
+  }
+  .demo-head h1 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: .02em; }
+  .demo-head p { margin: 0; color: var(--text-2); font-size: 11px; }
+
+  .stage {
+    position: relative;
+    width: 840px; height: 560px; max-width: 100%;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, .55), inset 0 0 0 1px rgba(255, 255, 255, .02);
+    background: #05070a;
+  }
+
+  .hud {
+    position: absolute; z-index: 2;
+    display: flex; align-items: center; gap: 8px;
+    font-size: 11px; color: var(--text-2);
+    padding: 8px 12px; border-radius: 999px;
+    background: rgba(7, 11, 18, .55);
+    border: 1px solid rgba(255, 255, 255, .08);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    pointer-events: none;
+  }
+  .hud--tl { top: 14px; left: 14px; }
+  .hud__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 8px var(--lime); }
+  .hud--tr { top: 14px; right: 14px; font-family: var(--mono); font-size: 10px; }
+  .hud--bl { bottom: 14px; left: 14px; font-family: var(--mono); font-size: 10px; line-height: 1.6; }
+
+  .controls {
+    width: 840px; max-width: 100%;
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  }
+  .controls button {
+    font-family: var(--font); font-size: 12px;
+    color: var(--text);
+    background: rgba(255, 255, 255, .04);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 7px 13px;
+    cursor: pointer;
+    transition: background .15s ease, border-color .15s ease;
+  }
+  .controls button:hover { background: rgba(200, 255, 61, .10); border-color: rgba(200, 255, 61, .35); }
+  .controls .hint { margin-left: auto; color: var(--text-2); font-size: 11px; }
+  .stat {
+    font-family: var(--mono); font-size: 11px; color: var(--text-2);
+    padding: 6px 10px; border-radius: 8px;
+    background: rgba(255, 255, 255, .03);
+    border: 1px solid rgba(255, 255, 255, .06);
+    min-width: 320px;
+  }
+</style>
+</head>
+<body>
+
+  <div class="demo-head">
+    <h1>AI 星云舱 · nebula 模块</h1>
+    <p>840 × 560 · 2D canvas · 无外部资源</p>
+  </div>
+
+  <div class="stage wb-nebula-host" id="stage">
+    <canvas id="stk-nebula" class="wb-nebula"></canvas>
+    <div class="hud hud--tl"><span class="hud__dot"></span><span id="hud-source">数据 · demo</span></div>
+    <div class="hud hud--tr" id="hud-time">--:--:--</div>
+    <div class="hud hud--bl" id="hud-stats">初始中…</div>
+  </div>
+
+  <div class="controls">
+    <button id="btn-update">更新数据</button>
+    <button id="btn-empty">空数据</button>
+    <button id="btn-pause">暂停</button>
+    <button id="btn-resume">恢复</button>
+    <button id="btn-reduced">reduced-motion 重载</button>
+    <button id="btn-normal">恢复正常动效</button>
+    <button id="btn-agent-labels">隐藏 Agent 名</button>
+    <button id="btn-model-labels">隐藏模型名</button>
+    <span class="hint">悬停=吸引 · 按住=排斥 · 点击=火花 · hover 星团看模型</span>
+  </div>
+
+  <div class="controls">
+    <span class="stat" id="stat">--</span>
+    <span class="hint" id="reduced-flag"></span>
+  </div>
+
+<script src="js/nebula.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var MODELS = [
+    'claude-sonnet-4.5',
+    'gpt-4o',
+    'glm-5.3-flash',
+    'claude-opus-4.1',
+    'deepseek-v4'
+  ];
+  var AGENT_NAMES = ['agent-c0', 'agent-24', 'agent-4b', 'agent-d0', 'agent-f5', 'agent-68'];
+
+  function rand(a, b) { return a + Math.random() * (b - a); }
+
+  function fakeData(empty) {
+    var requests = empty ? 0 : Math.round(rand(40, 260));
+    var cost = empty ? 0 : Math.round(rand(80, 720)) / 100;
+    var models = empty ? [] : MODELS.map(function (name, i) {
+      return {
+        model: name,
+        cost: Math.round(rand(40, 1400)) / 100 * (1 - i * 0.08),
+        share: 0.25 - i * 0.04,
+        tokens: Math.round(rand(40000, 600000)),
+        requests: Math.round(rand(20, 180))
+      };
+    }).sort(function (a, b) { return b.cost - a.cost; });
+
+    var agents = AGENT_NAMES.map(function (name, i) {
+      return {
+        name: name,
+        status: empty ? 'offline' : (i % 3 === 0 ? 'busy' : 'idle'),
+        cwd: '~/Projects'
+      };
+    });
+
+    return {
+      generatedAt: new Date().toISOString(),
+      config: { oneapiConfigured: !empty, demo: empty, tokenMask: '' },
+      oneapi: {
+        configured: !empty,
+        baseUrl: 'https://your-oneapi.example.com',
+        source: empty ? 'demo' : 'self',
+        error: '',
+        summary: {
+          today: { requests: requests, cost: cost, tokens: requests * 3200 },
+          d7: { requests: requests * 6, cost: cost * 6 },
+          d30: { requests: requests * 24, cost: cost * 24 }
+        },
+        series: [],
+        byModel: models,
+        byChannel: [],
+        byUser: [],
+        recent: []
+      },
+      agents: agents,
+      sessions: [],
+      projects: [],
+      knowledge: { count: 0, tags: [], items: [] }
+    };
+  }
+
+  var canvas = document.getElementById('stk-nebula');
+  var stage = document.getElementById('stage');
+  var statEl = document.getElementById('stat');
+  var reducedFlag = document.getElementById('reduced-flag');
+  var hudStats = document.getElementById('hud-stats');
+  var hudSource = document.getElementById('hud-source');
+  var hudTime = document.getElementById('hud-time');
+
+  var current = fakeData(false);
+  var reducedForced = false;
+  var labelFlags = { agents: true, models: true };
+
+  function boot(mode) {
+    // mode: undefined=自动（跟随系统 prefers-reduced-motion）, true=强制静态, false=强制动效
+    reducedForced = mode === true;
+    if (window.WBNebula) { window.WBNebula.destroy(); }
+    var opts = { quality: 'medium', surface: stage };
+    if (mode === true) { opts.reducedMotion = true; }
+    if (mode === false) { opts.reducedMotion = false; }
+    if (!labelFlags.agents && !labelFlags.models) {
+      opts.labels = false;
+    } else if (!labelFlags.agents || !labelFlags.models) {
+      opts.labels = { agents: labelFlags.agents, models: labelFlags.models };
+    }
+    window.WBNebula.init(canvas, opts);
+    window.WBNebula.update(current);
+    var mediaReduced = false;
+    try {
+      mediaReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    } catch (err) { mediaReduced = false; }
+    reducedFlag.textContent = mode === true
+      ? '已强制 reduced-motion（静态一帧）'
+      : (mode === false
+        ? '已强制动效（忽略系统偏好）'
+        : (mediaReduced ? '系统 prefers-reduced-motion: reduce · 静态一帧' : ''));
+    hudSource.textContent = '数据 · ' + (current.oneapi.source || 'demo');
+    hudTime.textContent = new Date().toLocaleTimeString('zh-CN', { hour12: false });
+  }
+
+  boot();
+
+  document.getElementById('btn-update').addEventListener('click', function () {
+    current = fakeData(false);
+    window.WBNebula.update(current);
+    hudSource.textContent = '数据 · ' + current.oneapi.source;
+    hudTime.textContent = new Date().toLocaleTimeString('zh-CN', { hour12: false });
+  });
+
+  document.getElementById('btn-empty').addEventListener('click', function () {
+    current = fakeData(true);
+    window.WBNebula.update(current);
+    hudSource.textContent = '数据 · 空（应变暗）';
+    hudTime.textContent = new Date().toLocaleTimeString('zh-CN', { hour12: false });
+  });
+
+  document.getElementById('btn-pause').addEventListener('click', function () {
+    window.WBNebula.pause();
+  });
+  document.getElementById('btn-resume').addEventListener('click', function () {
+    window.WBNebula.resume();
+  });
+  document.getElementById('btn-reduced').addEventListener('click', function () {
+    boot(true);
+  });
+  document.getElementById('btn-normal').addEventListener('click', function () {
+    boot(false);
+  });
+
+  var agentLabelBtn = document.getElementById('btn-agent-labels');
+  var modelLabelBtn = document.getElementById('btn-model-labels');
+  agentLabelBtn.addEventListener('click', function () {
+    labelFlags.agents = !labelFlags.agents;
+    agentLabelBtn.textContent = labelFlags.agents ? '隐藏 Agent 名' : '显示 Agent 名';
+    boot(reducedForced ? true : undefined);
+  });
+  modelLabelBtn.addEventListener('click', function () {
+    labelFlags.models = !labelFlags.models;
+    modelLabelBtn.textContent = labelFlags.models ? '隐藏模型名' : '显示模型名';
+    boot(reducedForced ? true : undefined);
+  });
+
+  setInterval(function () {
+    var s = window.WBNebula.stats();
+    if (!s) { return; }
+    statEl.textContent =
+      'fps ' + s.fps +
+      ' · frame ' + s.frameMs + 'ms' +
+      ' · particles ' + s.drawn + '/' + s.particles +
+      ' · q ' + s.quality +
+      ' · agents ' + s.agents +
+      ' · clusters ' + s.clusters +
+      ' · ' + (s.running ? 'running' : 'paused') +
+      ' · hasData ' + s.hasData;
+    hudStats.textContent =
+      'fps ' + s.fps + ' · ' + s.frameMs + 'ms/帧 · 粒子 ' + s.drawn +
+      ' · agent ' + s.agents + ' · 模型 ' + s.clusters;
+  }, 500);
+
+  // 隐藏/失焦自动暂停由模块负责；这里暴露给验收脚本观察状态
+  window.__demo = {
+    data: function () { return current; },
+    nebula: function () { return window.WBNebula.stats(); }
+  };
+})();
+</script>
+</body>
+</html>

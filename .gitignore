@@ -1,0 +1,26 @@
+# Local secrets and runtime data
+config.json
+data/*
+!data/workbench-data.js
+refactor/data/*
+!refactor/data/workbench-data.js
+.oneapi-cookie
+*.log
+.DS_Store
+
+# Build artifacts
+build/
+dist/
+*.app
+*.dmg
+*.tar.gz
+*.zip
+
+# Local screenshots / QA artifacts
+refactor/shots/
+qa-artifacts/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
