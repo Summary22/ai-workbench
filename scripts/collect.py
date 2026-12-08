@@ -18,7 +18,7 @@ AI 工作台数据采集器（仅 Python 3 标准库）。
 - 任何单个模块失败都不影响其他模块。
 - 访问令牌/Cookie 只保存在内存中，生成物里只出现令牌掩码（****abcd）；Cookie 绝不落盘、不写日志。
 - 有 Cookie 时走应用内会话，读 /api/user/self、/api/log/、/api/channel/ 明细。
-- 只有 sk- 令牌时 /api/* 会被 UUAP 拦截：只调 /v1/dashboard/billing/* 显示总额度，不做明细。
+- 只有 sk- 令牌时 /api/* 会被 SSO 拦截：只调 /v1/dashboard/billing/* 显示总额度，不做明细。
 - OneAPI 不可用时生成确定性 demo 数据，并显式标记 source=demo / config.demo=true。
 """
 
@@ -1171,7 +1171,7 @@ def collect_oneapi_with_cookie(result: Dict[str, Any], base: str, cookie: str,
 
 def collect_oneapi_with_token(result: Dict[str, Any], base: str, token: str,
                               one_cfg: Dict[str, Any], now: datetime) -> None:
-    """sk- 令牌模式：/api/* 会被 UUAP 302 拦截，失败后退化为 /v1 计费总额。"""
+    """sk- 令牌模式：/api/* 会被 SSO 302 拦截，失败后退化为 /v1 计费总额。"""
     try:
         apply_oneapi_status(result, fetch_oneapi_status(base), one_cfg)
         verify_oneapi_session(base, token)
