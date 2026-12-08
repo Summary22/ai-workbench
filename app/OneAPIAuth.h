@@ -4,7 +4,7 @@
 //
 //  OneAPI 应用内登录：NSWindow + WKWebView 完成 SSO 登录，
 //  从 WKHTTPCookieStore 取出 oneapi 域名 Cookie 拼成 Cookie 头。
-//  Cookie 只在内存与临时环境变量中流转，不落盘、不写日志。
+//  Cookie 只在内存、0600 本地缓存与临时环境变量中流转，不写日志。
 //
 
 #import <Foundation/Foundation.h>
